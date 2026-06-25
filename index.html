@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenAssets</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+
+        <!-- ===== HEADER ===== -->
+        <header class="header">
+            <div class="header-top">
+                <div class="logo">
+                    <img src="icons/logo.svg" alt="OpenAssets">
+                    <span class="logo-text">OpenAssets</span>
+                </div>
+
+                <select id="categorySelect" class="category-select">
+                    <option value="photos">📷 Stock Photos</option>
+                    <option value="videos">🎬 Stock Video</option>
+                    <option value="music">🎵 Music</option>
+                    <option value="sfx">🔊 Sound Effects</option>
+                    <option value="anime">🎨 Anime / Manga</option>
+                    <option value="png">🖼️ PNG / Graphics</option>
+                    <option value="movies">🎬 Movies & Series</option>
+                    <option value="vfx">✨ VFX / Overlays</option>
+                </select>
+
+                <div class="search-bar">
+                    <input type="text" id="searchInput" class="search-input" placeholder="Search assets...">
+                    <button id="searchBtn" class="search-btn">
+                        <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    </button>
+                </div>
+
+                <select id="sortSelect" class="sort-select">
+                    <option value="relevant">Relevant</option>
+                    <option value="popular">Popular</option>
+                    <option value="newest">Newest</option>
+                </select>
+            </div>
+
+            <!-- Quick Category Tabs -->
+            <div class="category-tabs">
+                <button class="cat-tab active" data-category="photos" title="Stock Photos">📷<span class="cat-tab-label">Photos</span></button>
+                <button class="cat-tab" data-category="videos" title="Stock Video">🎬<span class="cat-tab-label">Video</span></button>
+                <button class="cat-tab" data-category="music" title="Music">🎵<span class="cat-tab-label">Music</span></button>
+                <button class="cat-tab" data-category="sfx" title="Sound Effects">🔊<span class="cat-tab-label">SFX</span></button>
+                <button class="cat-tab" data-category="anime" title="Anime / Manga">🎨<span class="cat-tab-label">Anime</span></button>
+                <button class="cat-tab" data-category="png" title="PNG / Graphics">🖼️<span class="cat-tab-label">PNG</span></button>
+                <button class="cat-tab" data-category="movies" title="Movies & Series">🎥<span class="cat-tab-label">Movies</span></button>
+                <button class="cat-tab" data-category="vfx" title="VFX / Overlays">✨<span class="cat-tab-label">VFX</span></button>
+                <button class="cat-tab" data-category="bgremover" title="BG Remover">✂️<span class="cat-tab-label">BG Remove</span></button>
+            </div>
+        </header>
+
+        <!-- ===== MAIN CONTENT ===== -->
+        <main id="resultsGrid" class="results-grid">
+            <!-- Welcome state (shown by default) -->
+            <div id="welcomeState" class="empty-state" style="grid-column: 1 / -1;">
+                <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round">
+                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <h3>Welcome to OpenAssets</h3>
+                <p>Search 150M+ free assets — photos, videos, music, sound effects, anime art & more. No API keys needed.</p>
+                <div class="welcome-categories">
+                    <button class="welcome-cat-chip" data-query="nature">🌿 Nature</button>
+                    <button class="welcome-cat-chip" data-query="city">🏙️ City</button>
+                    <button class="welcome-cat-chip" data-query="space">🚀 Space</button>
+                    <button class="welcome-cat-chip" data-query="naruto">🍥 Naruto</button>
+                    <button class="welcome-cat-chip" data-query="abstract">✨ Abstract</button>
+                    <button class="welcome-cat-chip" data-query="ocean">🌊 Ocean</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- ===== PAGINATION CONTROLS ===== -->
+        <div id="paginationControls" class="pagination-controls">
+            <button id="prevPageBtn" class="pag-btn" disabled>
+                <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2.5" fill="none"><polyline points="15 18 9 12 15 6"/></svg>
+                Prev
+            </button>
+            <span id="pageInfo" class="page-info">Page 1</span>
+            <button id="nextPageBtn" class="pag-btn">
+                Next
+                <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2.5" fill="none"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+        </div>
+
+        <!-- ===== BG REMOVER VIEW ===== -->
+        <div id="bgRemoverView" class="bg-remover-view">
+            <div id="bgrDropzone" class="bgr-dropzone">
+                <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>
+                </svg>
+                <p>Drop image here or <span>click to select</span></p>
+                <p style="font-size:10px; opacity:0.6">Supports JPG, PNG, WebP</p>
+                <input type="file" id="bgrFileInput" accept="image/*" style="display:none">
+            </div>
+
+            <div id="bgrProcessing" class="bgr-processing">
+                <div class="bgr-spinner"></div>
+                <p id="bgrStatus">Loading AI model...</p>
+            </div>
+
+            <div id="bgrPreview" class="bgr-preview">
+                <div class="bgr-compare">
+                    <div class="bgr-image-box">
+                        <img id="bgrOriginal" alt="Original">
+                        <span class="bgr-label">Original</span>
+                    </div>
+                    <div class="bgr-image-box transparent-bg">
+                        <img id="bgrResult" alt="Result">
+                        <span class="bgr-label">Transparent</span>
+                    </div>
+                </div>
+                <div class="bgr-actions">
+                    <button class="modal-btn modal-btn-primary" id="bgrSaveBtn">
+                        <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Save PNG
+                    </button>
+                    <button class="modal-btn modal-btn-secondary" id="bgrImportBtn">
+                        <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                        Import to AE
+                    </button>
+                    <button class="modal-btn modal-btn-secondary" id="bgrNewBtn">
+                        <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                        New
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== FAVORITES VIEW ===== -->
+        <div id="favoritesView" class="favorites-view">
+            <div class="favorites-header">
+                <span class="favorites-title">❤️ Favorites</span>
+                <button id="clearFavoritesBtn" class="favorites-clear">Clear all</button>
+            </div>
+            <div id="favoritesGrid" class="results-grid"></div>
+        </div>
+
+        <!-- ===== LOADER ===== -->
+        <div id="loader" class="loader hidden">
+            <div class="loader-dots">
+                <div class="loader-dot"></div>
+                <div class="loader-dot"></div>
+                <div class="loader-dot"></div>
+            </div>
+            <span id="loaderText">Loading...</span>
+        </div>
+
+        <!-- ===== DOWNLOAD MANAGER PANEL ===== -->
+        <div id="downloadPanel" class="download-panel">
+            <div class="download-panel-header">
+                <span class="download-panel-title">📥 Downloads</span>
+                <button id="downloadPanelClose" class="download-panel-close">
+                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div id="downloadList"></div>
+        </div>
+
+        <!-- ===== BOTTOM BAR ===== -->
+        <div class="bottom-bar">
+            <button id="bottomDownloads" class="bottom-btn">
+                <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Downloads <span id="downloadCount" class="badge-count hidden">0</span>
+            </button>
+            <button id="bottomFavorites" class="bottom-btn">
+                <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                Favorites <span id="favCount" class="badge-count hidden">0</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ===== PREVIEW MODAL ===== -->
+    <div id="previewModal" class="modal-backdrop">
+        <div class="modal">
+            <button id="modalClose" class="modal-close">
+                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+            <div class="modal-media">
+                <img id="modalImage" src="" alt="" style="display:none">
+                <video id="modalVideo" controls style="display:none"></video>
+                <div id="modalAudio" style="display:none">
+                    <div class="asset-sound-icon" style="height:200px">
+                        <svg viewBox="0 0 24 24" width="64" height="64" stroke="currentColor" stroke-width="1.5" fill="none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                        <div class="sound-bars" style="opacity:1">
+                            <div class="sound-bar"></div><div class="sound-bar"></div><div class="sound-bar"></div>
+                            <div class="sound-bar"></div><div class="sound-bar"></div><div class="sound-bar"></div><div class="sound-bar"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-body">
+                <h3 id="modalTitle" class="modal-title"></h3>
+                <div id="modalDetails" class="modal-details"></div>
+                <div id="modalTags" class="modal-tags"></div>
+                <div class="modal-actions">
+                    <button id="modalDownload" class="modal-btn modal-btn-primary">
+                        <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Download & Import
+                    </button>
+                    <button id="modalRemoveBg" class="modal-btn modal-btn-secondary">
+                        <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                        ✂️ Remove BG
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== TOAST CONTAINER ===== -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Hidden audio element for previewing sounds -->
+    <audio id="audioPreviewPlayer" style="display:none;"></audio>
+
+    <!-- Adobe CEP scripts -->
+    <script src="js/CSInterface.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
